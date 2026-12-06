@@ -1,3 +1,4 @@
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -14,6 +15,7 @@ def lista_flota(request):
     return lista_embarcaciones(request)
 
 
+@staff_member_required
 def crear_embarcacion(request):
     if request.method == 'POST':
         form = EmbarcacionForm(request.POST)
@@ -31,6 +33,7 @@ def crear_embarcacion(request):
     )
 
 
+@staff_member_required
 def editar_embarcacion(request, pk):
     embarcacion = get_object_or_404(Embarcacion, pk=pk)
 
@@ -50,6 +53,7 @@ def editar_embarcacion(request, pk):
     )
 
 
+@staff_member_required
 def eliminar_embarcacion(request, pk):
     embarcacion = get_object_or_404(Embarcacion, pk=pk)
 
