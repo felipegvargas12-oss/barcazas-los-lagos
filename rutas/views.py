@@ -1,4 +1,5 @@
-from django.shortcuts import render, get_object_or_404
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, render
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
@@ -13,8 +14,20 @@ def inicio(request):
     return render(request, 'rutas/inicio.html')
 
 def horarios(request):
-    trayectos = Ruta.objects.all().order_by('-fecha_creacion')
-    return render(request, 'rutas/horarios.html', {'trayectos': trayectos})
+    busqueda = request.GET.get('q', '').strip()
+    trayectos = Ruta.objects.all()
+
+    if busqueda:
+        trayectos = trayectos.filter(
+            Q(origen__icontains=busqueda) | Q(destino__icontains=busqueda)
+        )
+
+    trayectos = trayectos.order_by('-fecha_creacion')
+    return render(
+        request,
+        'rutas/horarios.html',
+        {'trayectos': trayectos, 'busqueda': busqueda},
+    )
 
 def detalle_ruta(request, pk):
     ruta = get_object_or_404(Ruta, pk=pk)

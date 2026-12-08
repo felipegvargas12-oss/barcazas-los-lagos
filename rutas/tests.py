@@ -39,6 +39,37 @@ class RutasViewsTests(TestCase):
 		)
 		self.assertContains(response, reverse('rutas:detalle', args=[self.ruta.pk]))
 
+	def test_route_search_matches_origin_or_destination_case_insensitively(self):
+		otra_ruta = Ruta.objects.create(
+			origen='Castro',
+			destino='Quellón',
+			duracion_horas='2.0',
+			precio_base=8000,
+		)
+
+		por_origen = self.client.get(reverse('rutas:horarios'), {'q': '  PUERTO  '})
+		self.assertContains(por_origen, 'Puerto Montt')
+		self.assertNotContains(
+			por_origen,
+			reverse('rutas:detalle', args=[otra_ruta.pk]),
+		)
+		self.assertContains(por_origen, 'value="PUERTO"')
+
+		por_destino = self.client.get(reverse('rutas:horarios'), {'q': 'quell'})
+		self.assertContains(por_destino, 'Quellón')
+		self.assertNotContains(
+			por_destino,
+			reverse('rutas:detalle', args=[self.ruta.pk]),
+		)
+
+		sin_resultados = self.client.get(
+			reverse('rutas:horarios'),
+			{'q': 'Lago desconocido'},
+		)
+		self.assertContains(sin_resultados, 'No encontramos rutas')
+		self.assertNotContains(sin_resultados, 'No hay rutas registradas')
+		self.assertTrue(Ruta.objects.filter(pk=otra_ruta.pk).exists())
+
 	def test_route_detail_displays_map_for_demo_terminals(self):
 		call_command('cargar_rutas_demo')
 		ruta_demo = Ruta.objects.get(origen='Rampa Pargua (Calbuco)')
