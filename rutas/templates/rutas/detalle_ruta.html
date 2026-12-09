@@ -52,7 +52,7 @@
 
 <section class="route-detail-departures">
 <h2>Próximas salidas</h2>
-{% for salida in ruta.horarios.all %}
+{% for salida in proximas_salidas %}
     <ul>
         <li><time datetime="{{ salida.salida|date:'c' }}">{{ salida.salida|date:'d/m/Y H:i' }}</time></li>
     </ul>

@@ -1,9 +1,11 @@
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
-from .models import Ruta
+from .map_data import MAP_POINTS
+from .models import Horario, Ruta
 from .serializers import RutaSerializer
 
 # ==========================================
@@ -15,7 +17,14 @@ def inicio(request):
 
 def horarios(request):
     busqueda = request.GET.get('q', '').strip()
-    trayectos = Ruta.objects.all()
+    salidas_vigentes = Horario.objects.filter(
+        activo=True,
+        salida__gte=timezone.now(),
+    ).order_by('salida')
+
+    trayectos = Ruta.objects.prefetch_related(
+        Prefetch('horarios', queryset=salidas_vigentes)
+    )
 
     if busqueda:
         trayectos = trayectos.filter(
@@ -31,7 +40,34 @@ def horarios(request):
 
 def detalle_ruta(request, pk):
     ruta = get_object_or_404(Ruta, pk=pk)
-    return render(request, 'rutas/detalle_ruta.html', {'ruta': ruta})
+    punto_origen = MAP_POINTS.get(ruta.origen)
+    punto_destino = MAP_POINTS.get(ruta.destino)
+
+    puntos_mapa = []
+    hornopiren_es_referencial = False
+
+    if punto_origen and punto_destino:
+        puntos_mapa = [punto_origen, punto_destino]
+        hornopiren_es_referencial = bool(
+            punto_origen.get('approximate_reference')
+            or punto_destino.get('approximate_reference')
+        )
+
+    proximas_salidas = ruta.horarios.filter(
+        activo=True,
+        salida__gte=timezone.now(),
+    ).order_by('salida')
+
+    return render(
+        request,
+        'rutas/detalle_ruta.html',
+        {
+            'ruta': ruta,
+            'puntos_mapa': puntos_mapa,
+            'hornopiren_es_referencial': hornopiren_es_referencial,
+            'proximas_salidas': proximas_salidas,
+        },
+    )
 
 
 # ==========================================
