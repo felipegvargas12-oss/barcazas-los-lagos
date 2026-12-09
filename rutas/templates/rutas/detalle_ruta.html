@@ -8,7 +8,7 @@
     .route-back:hover { text-decoration: underline; }
     .route-detail-card { padding: 22px; border-left-color: #087e8b; }
     .route-detail-title { margin-top: 4px; color: #153b50; }
-    .route-detail-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0 0; }
+    .route-detail-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin: 20px 0 0; }
     .route-detail-facts > div { padding: 13px 15px; background: #f4f7f6; border-radius: 4px; }
     .route-detail-facts dt { color: #53616f; font-size: 0.82rem; }
     .route-detail-facts dd { margin: 4px 0 0; color: #153b50; font-size: 1.05rem; font-weight: 700; }
@@ -35,7 +35,10 @@
     {% endif %}
     <dl class="route-detail-facts">
         <div><dt>Duración estimada</dt><dd>{{ ruta.duracion_horas }} horas</dd></div>
-        <div><dt>Precio base</dt><dd>${{ ruta.precio_base }}</dd></div>
+        <div><dt>Pasajero a pie</dt><dd>${{ ruta.precio_base }}</dd></div>
+        <div><dt>Motocicleta</dt><dd>${{ ruta.precio_moto }}</dd></div>
+        <div><dt>Auto / SUV</dt><dd>${{ ruta.precio_auto }}</dd></div>
+        <div><dt>Camión / Bus</dt><dd>${{ ruta.precio_camion }}</dd></div>
     </dl>
 </section>
 

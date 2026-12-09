@@ -4,7 +4,7 @@ from django.utils import timezone
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
-from .map_data import MAP_POINTS
+from .map_data import buscar_punto_mapa
 from .models import Horario, Ruta
 from .serializers import RutaSerializer
 
@@ -40,8 +40,8 @@ def horarios(request):
 
 def detalle_ruta(request, pk):
     ruta = get_object_or_404(Ruta, pk=pk)
-    punto_origen = MAP_POINTS.get(ruta.origen)
-    punto_destino = MAP_POINTS.get(ruta.destino)
+    punto_origen = buscar_punto_mapa(ruta.origen)
+    punto_destino = buscar_punto_mapa(ruta.destino)
 
     puntos_mapa = []
     hornopiren_es_referencial = False
@@ -49,8 +49,8 @@ def detalle_ruta(request, pk):
     if punto_origen and punto_destino:
         puntos_mapa = [punto_origen, punto_destino]
         hornopiren_es_referencial = bool(
-            punto_origen.get('approximate_reference')
-            or punto_destino.get('approximate_reference')
+            'hornopiren' in punto_origen['name'].lower().replace('é', 'e')
+            or 'hornopiren' in punto_destino['name'].lower().replace('é', 'e')
         )
 
     proximas_salidas = ruta.horarios.filter(
